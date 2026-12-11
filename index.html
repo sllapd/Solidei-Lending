@@ -227,12 +227,16 @@ textarea{resize:vertical;min-height:60px}
 .ups .ups-sub{margin:0 0 10px;text-align:center;font-size:13px;color:var(--mut)}
 .up{display:grid;grid-template-columns:64px 1fr;gap:6px 12px;align-items:center;padding:9px 10px;margin-top:8px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
 .up.in{background:rgba(31,157,85,.18);border-color:rgba(54,245,154,.5)}
-.up img{grid-row:span 2;width:64px;height:64px;border-radius:12px;object-fit:cover}
+.upimg{grid-row:span 2;position:relative;width:64px;height:64px}
+.upimg img{width:100%;height:100%;border-radius:12px;object-fit:cover}
+.upimg i{position:absolute;left:-7px;top:-8px;font-style:normal;font-size:12.5px;font-weight:900;background:var(--red);color:#fff;border-radius:999px;padding:2px 7px;box-shadow:0 4px 10px -2px rgba(255,46,77,.7);transform:rotate(-6deg)}
 .up b{display:block;font-size:14px;line-height:1.2}
 .up .upr{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:4px}
-.up .upr span{font-size:17px;font-weight:900;color:var(--y)}
-.up .upr s{font-size:12.5px;color:#9aa6d8}
-.up .upr i{font-style:normal;font-size:11.5px;font-weight:900;background:var(--red);color:#fff;border-radius:999px;padding:2px 7px}
+.up .upr{gap:4px 10px}
+.up .upr span{font-size:20px;font-weight:900;color:var(--y)}
+.up .upr s{position:relative;display:inline-block;font-size:17px;font-weight:800;color:#E6EAFF;text-decoration:none;padding:0 2px}
+.up .upr s::after{content:"";position:absolute;left:-3px;right:-3px;top:52%;height:2.5px;background:var(--red);border-radius:2px;transform:rotate(-10deg);box-shadow:0 0 6px rgba(255,46,77,.6)}
+.up .upr i{font-style:normal;font-size:12.5px;font-weight:900;background:var(--red);color:#fff;border-radius:999px;padding:2px 7px}
 .up button{grid-column:2;justify-self:start;min-width:150px;border:0;border-radius:11px;padding:9px 16px;font-weight:900;font-size:14px;white-space:nowrap;text-transform:uppercase;
   background:linear-gradient(180deg,#FFE866,#FFC400);color:var(--ink);box-shadow:0 8px 18px -8px rgba(255,196,0,.8)}
 .up button.in{background:#1F9D55;color:#fff;box-shadow:none}
@@ -752,14 +756,14 @@ function sync(){
   if (stage === 'cart') renderCart();
 }
 function renderUpsell(){
-  const list = extras;
+  const list = [...extras].sort((a, b) => a.price - b.price);
   const extraSum = list.reduce((s,p) => s + (cart.get(p.id) || 0) * p.price, 0);
   const extraCnt = list.reduce((s,p) => s + (cart.get(p.id) || 0), 0);
   const maxPct = Math.max(0, ...list.map(discountPct));
   return `<div class="ups" id="ups">${maxPct ? `<span class="ups-tag">🔥 Знижки до −${maxPct}%</span>` : ''}
     <h4>З цим товаром <em>часто замовляють</em></h4>
     <p class="ups-sub">Додайте в цю ж посилку — одна доставка на все</p>
-    ${list.map(p => { const q = cart.get(p.id) || 0, pct = discountPct(p); return `<div class="up${q ? ' in' : ''}">${imgTag(p)}<div><b>${p.name}</b><div class="upr"><span>${money(p.price)}</span>${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : ''}${pct ? `<i>−${pct}%</i>` : ''}</div></div>
+    ${list.map(p => { const q = cart.get(p.id) || 0, pct = discountPct(p); return `<div class="up${q ? ' in' : ''}"><div class="upimg">${imgTag(p)}${pct ? `<i>−${pct}%</i>` : ''}</div><div><b>${p.name}</b><div class="upr"><span>${money(p.price)}</span>${p.oldPrice ? `<s>${money(p.oldPrice)}</s>` : ''}</div></div>
       <button type="button" class="${q ? 'in' : ''}" data-a="${q ? 'remove' : 'inc'}" data-id="${p.id}">${q ? `✓ Додано${q > 1 ? ` · ${q} шт` : ''}` : '+ Додати'}</button></div>`; }).join('')}
     ${extraCnt ? `<div class="extra"><span>Додатково ${extraCnt} шт</span><b>+ ${money(extraSum)}</b></div>` : `<div class="extra none">Натисніть «Додати» — товар одразу з’явиться в замовленні</div>`}</div>`;
 }

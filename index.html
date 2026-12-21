@@ -287,6 +287,23 @@ footer a{color:var(--y);font-weight:700}
 @media(max-width:440px){.phone-field{gap:7px;padding:10px 9px}.phone-prefix{font-size:15px;padding-right:6px}.phone-slots{gap:3px;flex-wrap:nowrap}.phone-slot{width:15px;height:24px;font-size:15px}.phone-gap{width:4px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cta,.ticker div,.phone-slot.active::after{animation:none}}
 </style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1148363334689733');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1148363334689733&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
 </head>
 <body>
 <div class="page">
@@ -911,7 +928,7 @@ document.addEventListener('submit', async e => {
     if (!r.ok || !res.ok) throw new Error(res.error || 'send_failed');
     const num = res.orderNumber || '';
     phoneDigits = []; phoneCursor = 0; cart.clear(); sync();
-    showDone(`${num ? `<div class="order-num">№ ${escapeHtml(num)}</div>` : ''}<h3>Дякуємо!</h3><p>Замовлення прийнято. ${num ? 'Збережіть номер — ' : ''}ми скоро зателефонуємо, щоб підтвердити його.</p>`);
+    location.href = '/thank-you.html' + (num ? '?n=' + encodeURIComponent(num) : '');
   }catch(ex){
     err.textContent = ex.message === 'invalid'
       ? 'Перевірте ім’я, телефон, місто та відділення.'

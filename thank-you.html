@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Дякуємо за замовлення — Solidei Shop</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#06124d">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FFD400;--mut:#B9C6FF;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Onest,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;line-height:1.5;-webkit-font-smoothing:antialiased;
+  background:#040a33 radial-gradient(ellipse 90% 60% at 50% 0,#1a4fd6 0,#0d2a96 35%,#06124d 70%,#040a33 100%) fixed}
+.card{max-width:440px;width:100%;text-align:center;background:rgba(14,36,137,.55);border:1px solid var(--line);border-radius:22px;padding:34px 22px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.ok{width:68px;height:68px;margin:0 auto 16px;border-radius:50%;background:#1F9D55;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900}
+h1{margin:0 0 10px;font-size:30px;font-weight:900;text-transform:uppercase;letter-spacing:-.02em}
+.num{display:inline-block;margin:0 0 12px;padding:6px 14px;border-radius:999px;background:var(--y);color:#0a1240;font-weight:800}
+p{margin:0 0 22px;color:var(--mut);font-size:16px}
+a.btn{display:inline-block;padding:14px 22px;border-radius:14px;background:var(--y);color:#0a1240;font-weight:800;text-decoration:none}
+</style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1148363334689733');
+fbq('track', 'PageView');
+fbq('track', 'Lead');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1148363334689733&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body>
+<main class="card">
+  <div class="ok">✓</div>
+  <h1>Дякуємо!</h1>
+  <div class="num" id="num" hidden></div>
+  <p>Замовлення прийнято. <span id="save" hidden>Збережіть номер — </span>ми скоро зателефонуємо, щоб підтвердити його.</p>
+  <a class="btn" href="/">На головну</a>
+</main>
+<script>
+const n = new URLSearchParams(location.search).get('n');
+if (n){ const el = document.getElementById('num'); el.textContent = '№ ' + n; el.hidden = false; document.getElementById('save').hidden = false; }
+</script>
+</body>
+</html>

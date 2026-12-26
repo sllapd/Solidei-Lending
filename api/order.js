@@ -7,6 +7,12 @@ const crypto = require('crypto');
 
 const s = (v, max) => String(v ?? '').trim().slice(0, max);
 
+// ПІБ: щонайменше три слова, без ініціалів (та сама перевірка в index.html)
+const isFullName = v => {
+  const parts = v.trim().split(/\s+/);
+  return parts.length >= 3 && parts.every(p => /^\p{L}[\p{L}'’ʼ`-]*\p{L}$/u.test(p));
+};
+
 // Короткий номер: SL- + 4 символи часу (хвилини) + 2 випадкові = напр. SL-B7KQ4M.
 // Без схожих символів 0/O, 1/I/L — номер легко продиктувати по телефону.
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -46,12 +52,12 @@ module.exports = async (req, res) => {
   if (d.website) return res.status(200).json({ ok: true });
 
   const items = Array.isArray(d.items) ? d.items.slice(0, 20) : [];
-  const name = s(d.name, 80);
+  const name = s(d.name, 120);
   const phone = s(d.phone, 30);
   const city = s(d.city, 80);
   const np = s(d.np, 120);
 
-  if (!items.length || !name || phone.replace(/\D/g, '').length < 10 || !city || !np) {
+  if (!items.length || !isFullName(name) || phone.replace(/\D/g, '').length < 10 || !city || !np) {
     return res.status(400).json({ ok: false, error: 'invalid' });
   }
 
@@ -77,7 +83,7 @@ module.exports = async (req, res) => {
     [`🛒 Нове замовлення ${orderNumber} — Solidei Shop`, ...lines, `Разом: ${calcTotal} грн (${pcs} шт)`],
     [
       `Номер замовлення: ${orderNumber}`,
-      `Ім’я: ${name}`,
+      `ПІБ: ${name}`,
       `Телефон: ${phone}`,
       `Місто: ${city}`,
       `${carrier}: ${np}`,

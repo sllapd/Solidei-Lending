@@ -797,7 +797,7 @@ function renderCart(){
   body.innerHTML = lines + renderUpsell() + `
   <form id="orderForm" novalidate>
     <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-    <label>Ім’я та прізвище<input name="name" autocomplete="name" required placeholder="Ваше ім’я"></label>
+    <label>Прізвище, ім’я та по батькові<input name="name" autocomplete="name" maxlength="120" required placeholder="Шевченко Тарас Григорович"></label>
     <div>
       <label for="phoneCapture">Телефон (10 цифр після +38)</label>
       <div class="phone-field" id="phoneBox">
@@ -908,6 +908,11 @@ function utm(){
   ['utm_source','utm_medium','utm_campaign','utm_content'].forEach(k => { if (q.get(k)) out[k] = q.get(k).slice(0, 100); });
   return out;
 }
+// ПІБ: щонайменше три слова, без ініціалів (та сама перевірка в api/order.js)
+const isFullName = v => {
+  const parts = v.trim().split(/\s+/);
+  return parts.length >= 3 && parts.every(p => /^\p{L}[\p{L}'’ʼ`-]*\p{L}$/u.test(p));
+};
 let sending = false;
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'orderForm') return;
@@ -915,7 +920,8 @@ document.addEventListener('submit', async e => {
   if (sending) return;
   const d = readForm(), err = $('#err');
   if (!cart.size){ err.textContent = 'Додайте хоча б один товар.'; return; }
-  if (!d.name.trim() || !d.city.trim() || !d.np.trim()){ err.textContent = 'Заповніть ім’я, місто та відділення або індекс.'; return; }
+  if (!isFullName(d.name)){ err.textContent = 'Вкажіть прізвище, ім’я та по батькові повністю.'; e.target.elements.name.focus(); return; }
+  if (!d.city.trim() || !d.np.trim()){ err.textContent = 'Заповніть місто та відділення або індекс.'; return; }
   if (phoneDigits.length !== 10){ err.textContent = 'Введіть усі 10 цифр номера телефону після +38.'; focusPhoneInput(); return; }
   err.textContent = '';
   const payload = { ...d, items:[...cart].map(([id,q]) => ({ id, name:byId(id).name, qty:q, price:byId(id).price })), total:total(), utm:utm() };
@@ -931,7 +937,7 @@ document.addEventListener('submit', async e => {
     location.href = '/thank-you.html' + (num ? '?n=' + encodeURIComponent(num) : '');
   }catch(ex){
     err.textContent = ex.message === 'invalid'
-      ? 'Перевірте ім’я, телефон, місто та відділення.'
+      ? 'Перевірте ПІБ, телефон, місто та відділення.'
       : 'Не вдалося надіслати замовлення. Перевірте інтернет і натисніть ще раз.';
     if (btn){ btn.disabled = false; btn.textContent = btnText; }
   } finally { sending = false; }
